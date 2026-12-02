@@ -288,6 +288,14 @@ ul {
   animation: fadeUp 0.6s ease 0.2s forwards;
 }
 
+@media (pointer: coarse) {
+  #camera-shortcut {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
 .hero-title {
   font-size: clamp(1.25rem, 3vw, 1.75rem);
   font-weight: 400;
@@ -365,6 +373,10 @@ ul {
   border-color: var(--text-muted);
   color: var(--text);
   transform: translateY(-2px);
+}
+
+#camera-sign-in[hidden] {
+  display: none;
 }
 
 /* ===========================

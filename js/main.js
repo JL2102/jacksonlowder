@@ -66,4 +66,56 @@ document.querySelectorAll('.desc-toggle').forEach(btn => {
   });
 });
 
+// Camera sign-in shortcut
+const cameraShortcut = document.getElementById('camera-shortcut');
+const cameraSignIn = document.getElementById('camera-sign-in');
+let cameraPress;
+
+function revealCameraSignIn() {
+  cameraSignIn.hidden = false;
+  cameraSignIn.focus();
+}
+
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.repeat || event.altKey || event.metaKey) return;
+  if (event.ctrlKey && event.shiftKey && event.code === 'Period') {
+    event.preventDefault();
+    revealCameraSignIn();
+  }
+});
+
+function cancelCameraPress() {
+  if (!cameraPress) return;
+  clearTimeout(cameraPress.timer);
+  cameraPress = undefined;
+}
+
+cameraShortcut.addEventListener('pointerdown', event => {
+  if (event.pointerType !== 'touch' || !event.isPrimary || !cameraSignIn.hidden) return;
+  cameraPress = {
+    x: event.clientX,
+    y: event.clientY,
+    timer: setTimeout(revealCameraSignIn, 700),
+  };
+});
+
+cameraShortcut.addEventListener('pointermove', event => {
+  if (!cameraPress || event.pointerType !== 'touch' || !event.isPrimary) return;
+  if (Math.hypot(event.clientX - cameraPress.x, event.clientY - cameraPress.y) > 12) {
+    cancelCameraPress();
+  }
+});
+
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  cameraShortcut.addEventListener(type, event => {
+    if (event.pointerType === 'touch' && event.isPrimary) cancelCameraPress();
+  });
+}
+
+cameraShortcut.addEventListener('contextmenu', event => {
+  if (cameraPress) event.preventDefault();
+});
+
+window.addEventListener('blur', cancelCameraPress);
+
 
