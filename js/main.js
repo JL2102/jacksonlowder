@@ -67,55 +67,35 @@ document.querySelectorAll('.desc-toggle').forEach(btn => {
 });
 
 // Camera sign-in shortcut
-const cameraShortcut = document.getElementById('camera-shortcut');
+const cameraShortcut = document.querySelector('.navbar-logo');
 const cameraSignIn = document.getElementById('camera-sign-in');
-let cameraPress;
+let cameraShortcutStart = 0;
+let cameraShortcutClicks = 0;
 
-function revealCameraSignIn() {
+function revealCameraSignIn(event) {
+  event.preventDefault();
   cameraSignIn.hidden = false;
   cameraSignIn.focus();
 }
 
 document.addEventListener('keydown', event => {
   if (event.defaultPrevented || event.repeat || event.altKey || event.metaKey) return;
-  if (event.ctrlKey && event.shiftKey && event.code === 'Period') {
-    event.preventDefault();
-    revealCameraSignIn();
+  if (event.ctrlKey && event.shiftKey && event.code === 'Period' && cameraSignIn.hidden) {
+    revealCameraSignIn(event);
   }
 });
 
-function cancelCameraPress() {
-  if (!cameraPress) return;
-  clearTimeout(cameraPress.timer);
-  cameraPress = undefined;
-}
+cameraShortcut.addEventListener('click', event => {
+  if (!cameraSignIn.hidden || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (cameraShortcutClicks === 0 || event.timeStamp - cameraShortcutStart > 1200) {
+    cameraShortcutStart = event.timeStamp;
+    cameraShortcutClicks = 0;
+  }
 
-cameraShortcut.addEventListener('pointerdown', event => {
-  if (event.pointerType !== 'touch' || !event.isPrimary || !cameraSignIn.hidden) return;
-  cameraPress = {
-    x: event.clientX,
-    y: event.clientY,
-    timer: setTimeout(revealCameraSignIn, 700),
-  };
-});
-
-cameraShortcut.addEventListener('pointermove', event => {
-  if (!cameraPress || event.pointerType !== 'touch' || !event.isPrimary) return;
-  if (Math.hypot(event.clientX - cameraPress.x, event.clientY - cameraPress.y) > 12) {
-    cancelCameraPress();
+  cameraShortcutClicks += 1;
+  if (cameraShortcutClicks === 3) {
+    revealCameraSignIn(event);
   }
 });
-
-for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-  cameraShortcut.addEventListener(type, event => {
-    if (event.pointerType === 'touch' && event.isPrimary) cancelCameraPress();
-  });
-}
-
-cameraShortcut.addEventListener('contextmenu', event => {
-  if (cameraPress) event.preventDefault();
-});
-
-window.addEventListener('blur', cancelCameraPress);
 
 

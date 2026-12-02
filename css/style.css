@@ -139,6 +139,9 @@ ul {
   color: var(--text);
   font-family: var(--font-mono);
   letter-spacing: -0.02em;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .navbar-logo span {
@@ -286,14 +289,6 @@ ul {
   margin-bottom: 16px;
   opacity: 0;
   animation: fadeUp 0.6s ease 0.2s forwards;
-}
-
-@media (pointer: coarse) {
-  #camera-shortcut {
-    -webkit-touch-callout: none;
-    -webkit-user-select: none;
-    user-select: none;
-  }
 }
 
 .hero-title {
